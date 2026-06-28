@@ -32,6 +32,7 @@ actually understanding this project.
 |---|---|---|
 | `verify_accept_reject_math.py` | Pure-stdlib proof that the accept/reject rule reproduces the target distribution exactly. **Start here.** | nothing (just Python) |
 | `speculative_decoding_demo.py` | Full draft→verify→accept loop with real tiny models (`gpt2` + `distilgpt2`), auto-detecting CPU/CUDA/MPS. Reports `accept_len`, the metric DeepSpec maximizes. | `torch`, `transformers` |
+| `self_speculative_decoding.py` | **One model as its own draft** (LayerSkip-style): the first K layers draft, the full model verifies, sharing computation. No second model needed. | `torch`, `transformers` |
 
 ```bash
 # 1. The math, no dependencies — run it right now:
@@ -41,6 +42,11 @@ python learn_locally/verify_accept_reject_math.py
 python -m pip install torch transformers
 python learn_locally/speculative_decoding_demo.py
 python learn_locally/speculative_decoding_demo.py --gamma 6 --temperature 0
+
+# 3. Self-speculation — one model drafts with its early layers, verifies with all:
+python learn_locally/self_speculative_decoding.py --exit-layer 6
+python learn_locally/self_speculative_decoding.py --exit-layer 3   # worse draft
+python learn_locally/self_speculative_decoding.py --exit-layer 9   # better draft
 ```
 
 ## The one number that matters: `accept_len`
